@@ -62,7 +62,7 @@ financial advice.
 
 ## Setup / build
 
-Requirements: JDK 17, Android SDK 34, Gradle 8.7.
+Requirements: JDK 17, Android SDK 35, Gradle 8.9.
 
 ```bash
 cp .env.example .env        # reference only; no key needed to build/run

@@ -4,11 +4,11 @@ def localFile = rootProject.file('local.properties')
 if (localFile.exists()) localFile.withInputStream { localProps.load(it) }
 android {
     namespace 'com.heavenholic.longtailradar'
-    compileSdk 34
+    compileSdk 35
     defaultConfig {
         applicationId 'com.heavenholic.longtailradar'
         minSdk 26
-        targetSdk 34
+        targetSdk 35
         versionCode 1
         versionName '1.0.0'
         // Optional CoinGecko proxy base URL (see proxy/). No API key ever ships in the APK.
