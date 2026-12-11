@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
     private val card = Color.parseColor("#151C33")
     private val teal = Color.parseColor("#2DD4BF")
     private val yellow = Color.parseColor("#FACC15")
-    private val text = Color.parseColor("#E5E7EB")
+    private val txt = Color.parseColor("#E5E7EB")
     private val muted = Color.parseColor("#94A3B8")
     private val red = Color.parseColor("#F87171")
 
@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
             orientation = LinearLayout.VERTICAL; setBackgroundColor(bg)
         }
         root.addView(TextView(this).apply {
-            text = "🛰 LongTail Radar"; textSize = 24f; setTextColor(text)
+            text = "🛰 LongTail Radar"; textSize = 24f; setTextColor(txt)
             typeface = Typeface.DEFAULT_BOLD; setPadding(48, 56, 48, 0)
         })
         root.addView(TextView(this).apply {
@@ -112,7 +112,7 @@ class MainActivity : ComponentActivity() {
             block()
         }
 
-    private fun tv(s: String, size: Float = 14f, color: Int = text, bold: Boolean = false) =
+    private fun tv(s: String, size: Float = 14f, color: Int = txt, bold: Boolean = false) =
         TextView(this).apply {
             text = s; textSize = size; setTextColor(color)
             if (bold) typeface = Typeface.DEFAULT_BOLD
@@ -127,7 +127,7 @@ class MainActivity : ComponentActivity() {
         content.removeAllViews()
         val searchRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val input = EditText(this).apply {
-            hint = "Paste mint / symbol / name"; setTextColor(text); setHintTextColor(muted)
+            hint = "Paste mint / symbol / name"; setTextColor(txt); setHintTextColor(muted)
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         }
         searchRow.addView(input)
@@ -152,7 +152,7 @@ class MainActivity : ComponentActivity() {
         scored.forEachIndexed { i, s ->
             val t = s.token
             content.addView(cardView {
-                addView(tv("#${i + 1}  ${t.symbol} — ${t.name}", 17f, text, true))
+                addView(tv("#${i + 1}  ${t.symbol} — ${t.name}", 17f, txt, true))
                 addView(tv("Score ${s.score} / 100 · confidence ${s.confidence}", 15f, teal, true))
                 addView(tv("mcap ${fmtUsd(t.marketCapUsd)} · vol24h ${fmtUsd(t.volume24hUsd)} · pool ${fmtUsd(t.poolReserveUsd)} · 24h ${t.priceChange24hPct?.let { "%+.1f%%".format(it) } ?: "—"}", 13f, muted))
                 s.flags.forEach { addView(tv("⚠ $it", 12f, yellow)) }
@@ -181,7 +181,7 @@ class MainActivity : ComponentActivity() {
 
     private fun showAlerts() {
         content.removeAllViews()
-        content.addView(tv("Price-move alerts", 18f, text, true))
+        content.addView(tv("Price-move alerts", 18f, txt, true))
         content.addView(tv("Checked against the latest CoinGecko screen on refresh. Stored locally only.", 12f, muted))
         val alerts = loadAlerts()
         if (alerts.isEmpty()) content.addView(tv("No alerts yet — add one from the Radar tab.", 14f, muted))
@@ -190,7 +190,7 @@ class MainActivity : ComponentActivity() {
             val change = hit?.token?.priceChange24hPct
             val triggered = change != null && kotlin.math.abs(change) >= threshold
             content.addView(cardView {
-                addView(tv("$symbol — alert at |24h| ≥ ${threshold.toInt()}%", 15f, text, true))
+                addView(tv("$symbol — alert at |24h| ≥ ${threshold.toInt()}%", 15f, txt, true))
                 addView(tv(
                     when {
                         change == null -> "not in current screen"
@@ -204,7 +204,7 @@ class MainActivity : ComponentActivity() {
     // ---- Wallet: Mobile Wallet Adapter connect + sign message ----
     private fun showWallet() {
         content.removeAllViews()
-        content.addView(tv("Solana wallet", 18f, text, true))
+        content.addView(tv("Solana wallet", 18f, txt, true))
         content.addView(tv(
             "Connect with Mobile Wallet Adapter (Seeker / any MWA wallet). " +
             "Signing proves ownership only — no transaction, no funds move.", 12f, muted))
