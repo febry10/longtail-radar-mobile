@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
     private val walletAdapter by lazy {
         MobileWalletAdapter(
             ConnectionIdentity(
-                identityUri = Uri.parse("https://github.com/febry10/longtail-radar-mobile"),
+                identityUri = Uri.parse("https://febry10.github.io"),
                 iconUri = Uri.parse("favicon.ico"),
                 identityName = "LongTail Radar",
             )

@@ -4,8 +4,8 @@ Native Android app (Kotlin, no WebView/PWA) that screens long-tail Solana
 tokens with CoinGecko data and ranks them by evidence, not hype. Built for
 the CoinGecko Long Tail hackathon — **Seeker (Mobile Apps)** track.
 
-**Installable APK:** [GitHub Release v1.0.0](https://github.com/febry10/longtail-radar-mobile/releases/tag/v1.0.0)
-(debug-signed APK; enable "install unknown apps" on Seeker/Android).
+**Installable APK:** [GitHub Release v1.0.2](https://github.com/febry10/longtail-radar-mobile/releases/tag/v1.0.2)
+(signed APK; enable "install unknown apps" on Seeker/Android).
 
 ## Screenshots
 
