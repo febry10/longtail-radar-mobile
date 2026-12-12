@@ -44,7 +44,8 @@ class MainActivity : ComponentActivity() {
     private var walletPubKey: ByteArray? = null
 
     // Mobile Wallet Adapter (official Solana Mobile clientlib).
-    private val sender by lazy { ActivityResultSender(this) }
+    // Must register before STARTED, otherwise connect crashes.
+    private val sender = ActivityResultSender(this)
     private val walletAdapter by lazy {
         MobileWalletAdapter(
             ConnectionIdentity(
