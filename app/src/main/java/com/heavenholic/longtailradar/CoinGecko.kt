@@ -21,12 +21,19 @@ object CoinGecko {
     val usingProxy: Boolean get() = BuildConfig.COINGECKO_PROXY_URL.isNotBlank()
 
     private fun get(path: String): String {
-        val conn = URL(base + path).openConnection() as HttpURLConnection
-        conn.connectTimeout = 12_000; conn.readTimeout = 12_000
-        conn.setRequestProperty("Accept", "application/json")
-        conn.setRequestProperty("User-Agent", "LongTailRadarMobile/1.0 (CoinGecko Long Tail)")
-        if (conn.responseCode !in 200..299) throw IllegalStateException("CoinGecko HTTP ${conn.responseCode}")
-        return conn.inputStream.bufferedReader().use { it.readText() }
+        // Keyless public API rate-limits bursts (HTTP 429): retry with backoff.
+        var lastCode = 0
+        for (attempt in 0..3) {
+            if (attempt > 0) Thread.sleep(2_000L * attempt)
+            val conn = URL(base + path).openConnection() as HttpURLConnection
+            conn.connectTimeout = 12_000; conn.readTimeout = 12_000
+            conn.setRequestProperty("Accept", "application/json")
+            conn.setRequestProperty("User-Agent", "LongTailRadarMobile/1.0 (CoinGecko Long Tail)")
+            lastCode = conn.responseCode
+            if (lastCode in 200..299) return conn.inputStream.bufferedReader().use { it.readText() }
+            if (lastCode != 429) break
+        }
+        throw IllegalStateException("CoinGecko HTTP $lastCode")
     }
 
     private fun JSONObject.optDoubleOrNull(k: String): Double? =
@@ -34,6 +41,12 @@ object CoinGecko {
 
     /** Screen the Solana long tail: trending + solana-ecosystem markets + on-chain pools. */
     fun fetchLongTail(limit: Int = 40): List<Token> {
+        // Essential call first, so a later rate limit only loses enrichment.
+        val markets = JSONArray(
+            get("/coins/markets?vs_currency=usd&category=solana-ecosystem" +
+                "&order=market_cap_desc&per_page=100&page=1&price_change_percentage=24h,7d")
+        )
+        Thread.sleep(1_200)
         val trendingRank = mutableMapOf<String, Int>()
         runCatching {
             val coins = JSONObject(get("/search/trending")).optJSONArray("coins") ?: JSONArray()
@@ -44,6 +57,7 @@ object CoinGecko {
         }
         // On-chain Solana trending pools, matched by base-token symbol.
         val pools = mutableMapOf<String, Triple<Double?, Int?, Int?>>()
+        Thread.sleep(1_200)
         runCatching {
             val data = JSONObject(get("/onchain/networks/solana/trending_pools"))
                 .optJSONArray("data") ?: JSONArray()
@@ -63,10 +77,6 @@ object CoinGecko {
                 )
             }
         }
-        val markets = JSONArray(
-            get("/coins/markets?vs_currency=usd&category=solana-ecosystem" +
-                "&order=market_cap_desc&per_page=100&page=1&price_change_percentage=24h,7d")
-        )
         val out = mutableListOf<Token>()
         for (i in 0 until markets.length()) {
             val m = markets.getJSONObject(i)
